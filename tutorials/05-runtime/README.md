@@ -26,6 +26,9 @@
 - [Day 01：架构与消息发布](day01-architecture.md)
 - [Day 01：实战与面试考核](day01-lab.md)
 
+- [Day 02：DDS、RTPS 与发现](day02-dds-rtps.md)
+- [Day 02：通信实验与考核](day02-lab.md)
+
 ## 项目主线
 RoboCore Runtime（设备抽象、状态机、调度、缓冲池、故障监控），通信性能实验，ROS2 与 AimRT 对比。指标：平均/P99 延迟、抖动、吞吐、CPU、内存、丢失率；实测后再写性能结论。
 
