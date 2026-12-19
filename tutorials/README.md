@@ -26,6 +26,11 @@
 5. [Callback Group 强化](04-executor/05-reinforcement.md)
 6. [Executor Lab](04-executor/06-lab.md)
 
+## 05 — ROS2 系统软件与社招冲刺
+- [21 天路线与课程索引](05-runtime/README.md)
+- [Day 01：ROS2 架构与消息发布](05-runtime/day01-architecture.md)
+- [Day 01：源码实战与面试考核](05-runtime/day01-lab.md)
+
 ## 后续（待讲）
 QoS、Service/Action、TF2、六自由度机械臂、ros2_control、MoveIt2、Gazebo。未讲课程不伪装成已完成。
 
