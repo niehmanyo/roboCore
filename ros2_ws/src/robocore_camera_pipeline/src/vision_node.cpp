@@ -7,6 +7,7 @@
 
 #include "rclcpp/rclcpp.hpp"
 #include "sensor_msgs/msg/image.hpp"
+#include "robocore_camera_pipeline/qos.hpp"
 
 class VisionNode final : public rclcpp::Node {
  public:
@@ -15,7 +16,7 @@ class VisionNode final : public rclcpp::Node {
     if (ms < 0 || ms > 10000) throw std::invalid_argument("processing_ms must be 0..10000");
     processing_ = std::chrono::milliseconds(ms);
     subscriber_ = create_subscription<sensor_msgs::msg::Image>(
-        "/camera/image", rclcpp::QoS(10).reliable(),
+        "/camera/image", robocore::declare_camera_qos(*this),
         [this](sensor_msgs::msg::Image::ConstSharedPtr msg) {
           const auto start = now();
           const double latency = (start - rclcpp::Time(msg->header.stamp)).seconds() * 1000.0;
