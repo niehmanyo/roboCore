@@ -1,5 +1,16 @@
 # RoboCore Camera Pipeline V1.1
 
+## 维护入口
+
+| 从问题进入 | 需要保留的语义 |
+|---|---|
+| [设备抽象](include/robocore_camera_pipeline/camera.hpp) · [测试](test/mock_camera_test.cpp) | 设备单所有者，接口不依赖 ROS。Mock 测试只覆盖模拟设备 |
+| [采集线程](src/camera_node.cpp) | 先打开，再启动线程。停止时更新运行标志、通知、join、关闭设备。错过周期后跳过补发 |
+| [订阅和统计](src/vision_node.cpp) | 休眠前取图像年龄，休眠后计完成数。定时器也受慢回调影响 |
+| [端点配置](include/robocore_camera_pipeline/qos.hpp) | KEEP_LAST 深度 1–100，可靠性为 reliable 或 best_effort。修改需重启相应端点 |
+
+[全链路与时钟](../../../docs/ARCHITECTURE.md) · [Day 3 预测与历史基线](../../../tutorials/05-runtime/day03-qos.md) · [构建目标](CMakeLists.txt)
+
 ROS2 Humble / C++17. A simulated industrial RGB8 camera source, dedicated capture thread, DDS publisher and deliberately slow subscriber. This is a baseline for later QoS, executor, buffer-pool and zero-copy experiments, not a production driver.
 
 ## Architecture
