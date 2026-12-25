@@ -9,6 +9,22 @@ RoboCore 是面向 C++ / Linux 工程师的机器人系统软件实验平台。�
 
 **首次访问** · [按任务找代码](docs/INDEX.md) · [查看验证进度](docs/STATUS.md) · [AI 协作入口](AGENTS.md) · [学习课程](tutorials/README.md)
 
+## RoboCore Spatial · 机器人视觉工站
+
+![Spatial 工站总览，中央为可旋转机械臂，右侧显示 PCB 检测任务和图像积压告警](docs/images/spatial-1.jpg)
+
+在浏览器中体验一次图像积压排查。拖动机械臂旋转视角，用滚轮缩放，点击关节查看透视结构。打开视觉中心检查检测框，再向 AI 助手询问「为什么画面有延迟？」，最后在诊断页回放事件并导出报告。
+
+**本地体验**　克隆仓库后在根目录运行 `python3 -m http.server 8000 --bind 127.0.0.1`，打开 [Spatial 工站](http://127.0.0.1:8000/web/spatial/)。无需 npm、API Key 或 ROS 2。点击顶部「模拟模式」可切换正常和积压两种场景。
+
+| 设备详情 · 关节透视 | 视觉中心 · 模拟帧与标注 |
+|---|---|
+| ![J3 关节参数与实体透视切换](docs/images/spatial-2.jpg) | ![PCB 样张和两个目标的标注](docs/images/spatial-3.jpg) |
+| **AI 助手 · 本地规则问答** | **诊断中心 · 事件回放** |
+| ![根据模拟工况对比采集与处理频率](docs/images/spatial-4.jpg) | ![图像年龄趋势和回放时间轴](docs/images/spatial-5.jpg) |
+
+以上是浏览器运行截图。页面使用合成样张、模拟指标与本地规则，不连接设备或大模型。截图中的性能数据不能作为 ROS 2 实测结果。[操作指南与源码入口](web/spatial/README.md)
+
 ## 从一个可复现的问题开始
 
 相机目标频率为 30 FPS，单线程视觉回调每帧休眠 100 ms。把订阅端的历史深度从 10 调到 1，完成帧率和图像年龄会怎样变化？
@@ -49,6 +65,7 @@ ros2 run robocore_camera_pipeline vision_processor --ros-args -p processing_ms:=
 
 | 入口 | 用途 |
 |---|---|
+| [Spatial](web/spatial/README.md) | 三维机械臂交互、模拟检测与排障演示 |
 | [Camera Pipeline](ros2_ws/src/robocore_camera_pipeline/README.md) | 模拟 RGB8 图像、独立采集、发布与订阅 |
 | [Executor Lab](ros2_ws/src/robocore_executor_lab/README.md) | 比较 Executor 与 Callback Group 的调度行为 |
 | [Motor Monitor](ros2_ws/src/robocore_monitor/README.md) | 用模拟温度学习 Node 和 Timer |

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>RoboCore Spatial</title
+  ><link rel="stylesheet" href="ui.css" />
+  <header class="glass">
+    <b class="logo"
+      ><svg viewBox="0 0 32 36">
+        <path fill="#9698ff" d="M16 0 31 9 16 18 1 9Z" />
+        <path fill="#584ce2" d="M1 10 15.5 19V36L1 27Z" />
+        <path fill="#8074ff" d="M31 10 16.5 19V36L31 27Z" />
+        <path fill="white" opacity=".35" d="m16 9 8 5v9l-8 5-8-5v-9Z" /></svg
+      >RoboCore</b
+    ><b class="station">视觉工站 01</b
+    ><button id="mode" onclick="settings()">模拟模式</button>
+    <div id="head"></div>
+  </header>
+  <main>
+    <nav class="glass"></nav>
+    <section id="app"></section>
+  </main>
+  <dialog></dialog>
+  <script src="three.min.js"></script>
+  <script src="arm.js"></script>
+  <script src="ui.js"></script>
+</html>

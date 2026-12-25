@@ -11,5 +11,6 @@
 | Executor 与回调组 | [实验说明](../ros2_ws/src/robocore_executor_lab/README.md) | [调度实验](../ros2_ws/src/robocore_executor_lab/src/executor_lab.cpp) |
 | Node 与 Timer | [Monitor](../ros2_ws/src/robocore_monitor/README.md) | [模拟温度](../ros2_ws/src/robocore_monitor/src/motor_monitor.cpp) |
 | 机械臂与 RViz | [URDF](../ros2_ws/src/robocore_description/urdf/arm.urdf) | [启动文件](../ros2_ws/src/robocore_description/launch/display.launch.py) |
+| Spatial 五页工站 | [操作与边界](../web/spatial/README.md) | [机械臂](../web/spatial/arm.js) · [数据与交互](../web/spatial/ui.js) |
 | 浏览器与运动学 | [入口](../index.html) · [Studio](../web/studio.js) | [计算](../web/kinematics.js) · [测试](../web/test.js) |
 | 环境与课程 | [Docker](../tutorials/02-environment/01-docker-ros2.md) · [课程总览](../tutorials/README.md) | [Runtime 分课索引](../tutorials/05-runtime/README.md) · [Day 3](../tutorials/05-runtime/day03-qos.md) |
