@@ -11,6 +11,7 @@
 
 #include "rclcpp/rclcpp.hpp"
 #include "sensor_msgs/msg/image.hpp"
+#include "robocore_camera_pipeline/qos.hpp"
 #include "robocore_camera_pipeline/camera.hpp"
 
 class CameraNode final : public rclcpp::Node {
@@ -26,7 +27,7 @@ class CameraNode final : public rclcpp::Node {
         static_cast<uint32_t>(w), static_cast<uint32_t>(h));
     period_ = std::chrono::nanoseconds(1000000000LL / fps);
     publisher_ = create_publisher<sensor_msgs::msg::Image>(
-        "/camera/image", rclcpp::QoS(10).reliable());
+        "/camera/image", robocore::declare_camera_qos(*this));
     stats_ = create_wall_timer(std::chrono::seconds(1), [this] {
       const auto now = std::chrono::steady_clock::now();
       const auto elapsed = std::chrono::duration<double>(now - stats_since_).count();
