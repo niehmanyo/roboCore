@@ -1,5 +1,9 @@
 # RoboCore Executor Lab
 
+## 维护入口
+
+[executor_lab.cpp](src/executor_lab.cpp) 保存三个定时器和回调组。入口按模式选择单线程或三线程执行器。日志锁只保护输出，不能替代设备互斥。核对 START/END 区间与线程 ID，不能只看活动计数。修改分组时重跑下方四种模式，特别检查 split 下采集与曝光的时间区间。构建目标见 [CMake](CMakeLists.txt)。
+
 ROS2 Humble / Linux / C++17. No real hardware is used. Three timers in one node
 become ready approximately every second, simulating camera acquisition (100 ms),
 exposure (20 ms), and independent image processing (150 ms). Sleep simulates

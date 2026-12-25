@@ -7,7 +7,7 @@ RoboCore 是面向 C++ / Linux 工程师的机器人系统软件实验平台。�
 ![C++](https://img.shields.io/badge/C%2B%2B-17-blue)
 ![Status](https://img.shields.io/badge/status-experimental-yellow)
 
-**首次访问** · [按任务找代码](docs/INDEX.md) · [查看验证进度](docs/STATUS.md) · [AI 协作入口](AGENTS.md) · [学习课程](tutorials/README.md)
+**首次访问** · [系统架构](docs/ARCHITECTURE.md) · [路线图](docs/ROADMAP.md) · [按任务找代码](docs/INDEX.md) · [查看验证进度](docs/STATUS.md) · [AI 协作入口](AGENTS.md) · [学习课程](tutorials/README.md)
 
 ## RoboCore Spatial · 机器人视觉工站
 
@@ -69,8 +69,8 @@ ros2 run robocore_camera_pipeline vision_processor --ros-args -p processing_ms:=
 | [Camera Pipeline](ros2_ws/src/robocore_camera_pipeline/README.md) | 模拟 RGB8 图像、独立采集、发布与订阅 |
 | [Executor Lab](ros2_ws/src/robocore_executor_lab/README.md) | 比较 Executor 与 Callback Group 的调度行为 |
 | [Motor Monitor](ros2_ws/src/robocore_monitor/README.md) | 用模拟温度学习 Node 和 Timer |
-| [Description](ros2_ws/src/robocore_description/) | 机械臂 URDF、启动文件与 RViz 配置 |
-| [Web 实验台](web/) | 双关节正运动学、轨迹采样和 URDF Studio |
+| [Description](ros2_ws/src/robocore_description/README.md) | 机械臂 URDF、启动文件与 RViz 配置 |
+| [Web 实验台](web/README.md) | 双关节正运动学、轨迹采样和 URDF Studio |
 
 ## 建模与可视化
 

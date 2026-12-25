@@ -1,5 +1,9 @@
 # Lab 01 — Motor Monitor
 
+## 维护入口
+
+[节点源码](src/motor_monitor.cpp) 在一个进程中持有定时器和模拟温度。回调先打印再递增，timer_ 的生命周期应覆盖 spin。保持模拟输入与实际硬件读数的区别。当前没有业务温度话题，检查节点列表只能验证发现，打印节拍还需观察日志。构建目标见 [CMake](CMakeLists.txt)。
+
 目标：理解 ROS2 Node、Timer 与 Executor 的关系。温度为模拟值，不连接实际设备，也尚未发布 Topic。
 
 在 Mac 终端启动已有容器（如果已运行，直接 exec）：
