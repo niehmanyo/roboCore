@@ -2,7 +2,7 @@
 
 ## 开始
 
-解压到本地可写目录。安装 Python 3.10+ 和 [Ollama](https://ollama.com/download/mac)，启动 Ollama。终端输入 cd 加空格，将解压出来的 Ultron 文件夹拖进终端，按回车。无需 pip、云端账号或 Key。
+解压到本地可写目录。安装 Python 3.10+ 和 [Ollama](https://ollama.com/download/mac)，启动 Ollama。终端输入 cd 加空格，将含有 Benchmark.command 的仓库根目录拖进终端，按回车。无需 pip、云端账号或 Key。
 
 ```bash
 bash Benchmark.command --smoke

@@ -1,118 +1,76 @@
-# RoboCore
+# Ultron · 本地 AI 智能管家
 
-RoboCore 是面向 C++ / Linux 工程师的机器人系统软件实验平台。你可以从模拟相机出发，观察图像如何跨进程传递，测量慢回调对吞吐量和图像新鲜度的影响。
+Ultron 0.5 在 Mac 上用中文理解家庭指令，支持模拟灯光控制、离家检查与事件追踪。当前优先验证 Mac mini M4（16 GB）运行 Qwen3 的效果。设备均为模拟，磁盘容量来自本机。推理走本机 Ollama，无需云端 API Key。
 
-![ROS 2](https://img.shields.io/badge/ROS_2-Humble-blue)
-![Ubuntu](https://img.shields.io/badge/Ubuntu-22.04-orange)
-![C++](https://img.shields.io/badge/C%2B%2B-17-blue)
-![Status](https://img.shields.io/badge/status-experimental-yellow)
+[评测指南](docs/BENCHMARK.md) · [产品路线](docs/PRODUCT.md) · [架构与接口](docs/ARCHITECTURE.md) · [开发指南](AGENTS.md)
 
-**首次访问** · [按任务找代码](docs/INDEX.md) · [查看验证进度](docs/STATUS.md) · [AI 协作入口](AGENTS.md) · [学习课程](tutorials/README.md)
+## 在 Mac 上对比 4B 与 8B
 
-## RoboCore Spatial · 机器人视觉工站
-
-![Spatial 工站总览，中央为可旋转机械臂，右侧显示 PCB 检测任务和图像积压告警](docs/images/spatial-1.jpg)
-
-在浏览器中体验一次图像积压排查。拖动机械臂旋转视角，用滚轮缩放，点击关节查看透视结构。打开视觉中心检查检测框，再向 AI 助手询问「为什么画面有延迟？」，最后在诊断页回放事件并导出报告。
-
-**本地体验**　克隆仓库后在根目录运行 `python3 -m http.server 8000 --bind 127.0.0.1`，打开 [Spatial 工站](http://127.0.0.1:8000/web/spatial/)。无需 npm、API Key 或 ROS 2。点击顶部「模拟模式」可切换正常和积压两种场景。
-
-| 设备详情 · 关节透视 | 视觉中心 · 模拟帧与标注 |
-|---|---|
-| ![J3 关节参数与实体透视切换](docs/images/spatial-2.jpg) | ![PCB 样张和两个目标的标注](docs/images/spatial-3.jpg) |
-| **AI 助手 · 本地规则问答** | **诊断中心 · 事件回放** |
-| ![根据模拟工况对比采集与处理频率](docs/images/spatial-4.jpg) | ![图像年龄趋势和回放时间轴](docs/images/spatial-5.jpg) |
-
-以上是浏览器运行截图。页面使用合成样张、模拟指标与本地规则，不连接设备或大模型。截图中的性能数据不能作为 ROS 2 实测结果。[操作指南与源码入口](web/spatial/README.md)
-
-## 从一个可复现的问题开始
-
-相机目标频率为 30 FPS，单线程视觉回调每帧休眠 100 ms。把订阅端的历史深度从 10 调到 1，完成帧率和图像年龄会怎样变化？
-
-```mermaid
-flowchart TD
-    A[MockCamera] --> B[独立采集线程]
-    B --> C[camera_driver 发布 Image]
-    C --> D["ROS 2 / DDS · /camera/image"]
-    D --> E[vision_processor 单线程回调]
-    E --> F[统计处理完成率和回调开始时的图像年龄]
-```
-
-### 快速运行相机实验
-
-在安装了 ROS 2 Humble、colcon、rclcpp 和 sensor_msgs 的 Ubuntu 22.04 环境中，从仓库根目录执行。macOS 用户先看 [Docker 环境搭建](tutorials/02-environment/01-docker-ros2.md)。
+安装 Python 3.10+ 和 [Ollama for Mac](https://ollama.com/download/mac)，打开 Ollama。所有命令都在仓库根目录运行。下载 ZIP 后，在终端输入 `cd` 加空格，将包含 `Benchmark.command` 的文件夹拖入终端，按回车。
 
 ```bash
-source /opt/ros/humble/setup.bash
-cd ros2_ws
-colcon build --packages-select robocore_camera_pipeline --cmake-args -DBUILD_TESTING=ON
-ctest --test-dir build/robocore_camera_pipeline --output-on-failure
-source install/setup.bash
-ros2 run robocore_camera_pipeline camera_driver
+bash Benchmark.command --smoke
 ```
 
-在同一环境的第二个终端从仓库根目录执行，保持两个终端的 `ROS_DOMAIN_ID` 一致。
+快测为每款模型各跑 7 题。首次运行会下载缺少的模型，两款合计约 7.7 GB，建议预留 12 GB。快测正常后运行全量评测。
 
 ```bash
-source /opt/ros/humble/setup.bash
-source ros2_ws/install/setup.bash
-ros2 run robocore_camera_pipeline vision_processor --ros-args -p processing_ms:=100 -p qos_depth:=10
+bash Benchmark.command
 ```
 
-保持发布端运行，停止订阅端后改用 `qos_depth:=1` 重启。对比两组稳定日志。发布端记录发布调用返回次数，订阅端记录处理完成率和采集开始至回调开始的平均延迟。详见 [完整对照实验](ros2_ws/src/robocore_camera_pipeline/README.md) 和 [QoS 原理](tutorials/05-runtime/day03-qos.md)。
+每款模型依次完成同一套 100 条中文家庭指令。结束后打开本地报告，也可在 `results/` 下找到本次的 `report.html`。先看两边是否都完成 100 题，再对比错误写入、完整命中率和 P95 延迟。中断续跑及指标定义见[评测指南](docs/BENCHMARK.md)。评测使用独立模拟环境，运行期间请暂停其他推理任务。
 
-## 模块导航
+## 选择体验入口
 
-| 入口 | 用途 |
-|---|---|
-| [Spatial](web/spatial/README.md) | 三维机械臂交互、模拟检测与排障演示 |
-| [Camera Pipeline](ros2_ws/src/robocore_camera_pipeline/README.md) | 模拟 RGB8 图像、独立采集、发布与订阅 |
-| [Executor Lab](ros2_ws/src/robocore_executor_lab/README.md) | 比较 Executor 与 Callback Group 的调度行为 |
-| [Motor Monitor](ros2_ws/src/robocore_monitor/README.md) | 用模拟温度学习 Node 和 Timer |
-| [Description](ros2_ws/src/robocore_description/) | 机械臂 URDF、启动文件与 RViz 配置 |
-| [Web 实验台](web/) | 双关节正运动学、轨迹采样和 URDF Studio |
+| 目标 | 在根目录运行 | 数据来源 |
+|---|---|---|
+| 与管家文字对话 | `bash Mac.command` | 默认 4B，本地状态库 |
+| 在浏览器查看家庭状态 | `python3 core.py --open` | 与终端共用本机 SQLite |
+| 浏览晨光白瓷界面 | `python3 -m http.server 8080 --bind 127.0.0.1 --directory porcelain` | [打开预览](http://127.0.0.1:8080/)，独立模拟，尚未连接 Core 或评测报告 |
 
-## 建模与可视化
+## 验证本地对话
 
-### Browser (macOS / Windows / Linux)
+运行 `bash Mac.command`。脚本会先自检，若 Ollama 命令已安装但缺少模型，会先询问是否下载。也可手动执行下面三步。
 
-```bash
-git clone https://github.com/niehmanyo/roboCore.git
-cd roboCore
-python3 -m http.server 8000
+```sh
+ollama pull qwen3:4b-instruct
+python3 run.py --doctor
+python3 run.py
 ```
 
-打开 http://localhost:8000，或直接双击 index.html，无需 npm 或 ROS 2。URDF Studio 的导出文件不会自动覆盖 ROS 2 模型，刷新页面恢复默认 XML。
+自检调用真实模型分类两条中文指令，在临时数据库检查确认流程，不会写入日常状态。退出码 0 表示通过，1 表示运行时或模型缺失，2 表示模型回答不符合预期，3 表示模拟执行失败。终端每次输出来源和耗时，rules 表示规则回退，不计作模型验收成功。若未通过，先确认 ollama list 中有对应模型，退出其他大内存程序后重试。
 
-### ROS 2 模型显示（从仓库根目录运行）
+### 示例对话
 
-macOS 用户请先阅读 [Docker 环境搭建](tutorials/02-environment/01-docker-ros2.md)。以下命令在 Ubuntu 中运行；root 容器中省略 sudo。
+1. 输入“查看磁盘空间”，确认返回当前主机真实可用容量。仅在本机读取，不发送给模型。
+2. 输入“家庭状态”，读取模拟书房灯和客厅窗。输入“关闭书房灯”，第一次回车取消，第二次输入 y 执行。灯本就关闭时先打开。
+3. 输入 /quit，重新运行 python3 run.py 核实状态仍保留。可另开一个终端运行 python3 core.py --open 查看早期面板与事件。两个进程共享同一目录的 SQLite，但待确认票据只在原进程生效。
 
-```bash
-source /opt/ros/humble/setup.bash
-sudo apt update
-sudo apt install ros-humble-robot-state-publisher ros-humble-joint-state-publisher-gui ros-humble-rviz2 python3-colcon-common-extensions liburdfdom-tools
-cd ros2_ws
-check_urdf src/robocore_description/urdf/arm.urdf
-colcon build --packages-select robocore_description --symlink-install
-source install/setup.bash
-ros2 launch robocore_description display.launch.py
+模型只收到本次问题及分类规则，未接云端、真实智能家居和语音。所有灯光及门窗为模拟数据。规则回退仅支持固定短句，参见 agent.py 里的 RULES。想重新测试，停止服务后把 ultron.sqlite 移至备份位置。
+
+## 可选的早期双端面板
+
+- 独立演示可直接在桌面浏览器打开 index.html。刷新即重置，没有跨端同步。
+- 本地服务需要 Python 3.10+，无第三方依赖。在仓库根目录打开终端执行以下命令。
+
+```sh
+python3 core.py --open
 ```
 
-RViz2 需要可用的 Linux 图形环境；macOS Docker 的显示转发未包含在本项目中。固定坐标系为 base_link。
+- 若要在同一个可信 Wi-Fi 下测试手机，先按 Ctrl+C 停止本地版，再执行以下命令。
 
-浏览器和 ROS 2 独立运行。浏览器轨迹显示最近 120 个采样点。URDF Studio 使用 SVG 投影，暂不支持 mesh、Xacro、mimic、完整校验、碰撞和动力学。安装 Node.js 后可在仓库根目录运行 `node web/test.js` 检查运动学。
+```sh
+python3 core.py --lan --open
+```
 
-## 发展方向与参与方式
+手机访问终端打印的手机地址。可省略 # 和后面的内容，改为在页面输入终端配对码。若有 VPN 或多网卡，请使用 Mac 当前 Wi-Fi IPv4 地址替换打印的 IP。端口冲突可附加 --port 8877。只在可信网络使用，HTTP 没有传输加密。不要做公网端口映射或分享配对链接。结束后 Ctrl+C。重启后配对码更新。
 
-长期目标是构建 AI 原生机器人运行时与诊断平台。现阶段由独立实验组成。后续计划加入运行指标、故障注入和基于证据的 AI 诊断，先验证能否解释一次图像积压，再扩展到具身任务。
+### 双端同步验证
 
-欢迎通过独立分支向 `master` 提交 PR。请说明变更原因、验证结果与未覆盖项，遵守 [协作规则](AGENTS.md)。
+1. 确认客厅窗处于打开状态，手机选择离家。灯熄灭，出现未关窗提醒。
+2. 在 Mac 点击客厅窗模拟关闭。前台手机页面约 2 秒内刷新，提醒消失，事件记录保留。
+3. 重启服务，用新链接确认模式和事件仍存在。停止后移走 ultron.sqlite 可恢复初始演示数据。
 
-## License
+## 开发测试
 
-仓库目前未明确采用统一开源许可证。公开可读不等于已获得开源授权。维护者需决定许可证并核对各 package.xml 声明。本文不擅自添加 LICENSE。
-
-## Disclaimer
-
-实验仅用于学习，不提供真实设备安全控制、硬实时或生产部署保证。
+测试命令为 python3 -m unittest discover -s tests -v。可选双端 UI 测试需要 Python Playwright 和 Chromium，执行 python3 tests/browser.py。使用自定义 Chromium 时设置 CHROMIUM 环境变量。
