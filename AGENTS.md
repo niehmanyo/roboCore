@@ -1,22 +1,16 @@
-# RoboCore · Agent 工作指南
+# Ultron 维护入口
 
-适用于整个仓库。ROS 2 Humble / Ubuntu 22.04 / C++17。Web 实验台和 ROS 2 功能包独立运行。统一运行时与 AI 诊断仍在规划中。
+所有命令从仓库根目录运行。先读 [README](README.md)，再按任务选取相关文件。不要批量加载图片、模型输出、数据库或生成的前端依赖。
 
-## 接手任务
+| 任务 | 入口 | 验证 |
+|---|---|---|
+| 场景与验收 | [产品路线](docs/PRODUCT.md) | 区分模拟数据、实机结果与规划 |
+| 状态、配对、动作 | [接口说明](docs/ARCHITECTURE.md)、`core.py`、`index.html` | `tests/test_core.py`、`tests/browser.py` |
+| 对话与确认 | `agent.py`、`run.py`、`Mac.command` | `tests/test_agent.py`，实机另跑 `python3 run.py --doctor` |
+| 模型对比 | [评测指南](docs/BENCHMARK.md)、`Benchmark.command`、`benchmark/runner.py` | `tests/test_benchmark.py`，实机快测后全测 |
+| 晨光白瓷预览 | `porcelain/index.html`、`app.js`、`room.js`（均在 porcelain 内） | 单独启动预览，检查旋转、缩放与设备点击 |
 
-1. 确认任务范围、当前分支、HEAD 和工作区改动。远程只读时确认所读 ref。保留他人改动，发现同一位置冲突时先说明。
-2. 从 [任务索引](docs/INDEX.md) 选择一行。接续进度、判断版本或验收时再读 [状态快照](docs/STATUS.md)，用当前 Git 和 PR 核实变化。
-3. 先读目标章节，再按符号定位实现和测试。涉及跨模块接口时追踪调用方。默认跳过无关教程、历史日志和生成目录。证据足够即可停止检索。
-
-## 修改与验证
-
-- 新工作从最新 `master` 切独立分支，已有任务沿用对应分支。通过 PR 提交，禁止直接写入 `master`。未经明确要求不合并。
-- 保持改动聚焦。修改接口、并发或资源释放逻辑时检查调用方、退出顺序和异常路径。不要提交凭证、私有日志或 `build/`、`install/`、`log/`。
-- ROS 2 在 `ros2_ws/` 按包构建，按包说明验证。Web 运动学在根目录运行 `node web/test.js`。文档改动检查相对链接、命令路径与版本描述。
-- 区分已编码、已合并、已构建、已测试和已实测。记录命令、版本、环境和结果。不能运行时写明原因与未验证项，不能用预测替代观测。
-
-## 交付前
-
-模块行为和使用方法更新对应包说明。入口变化更新 [索引](docs/INDEX.md)，验收证据或下一步变化更新 [状态](docs/STATUS.md)。课程新增时更新对应课程索引。只维护受影响的信息，其余用链接引用。
-
-检查最终 diff。汇报变更范围、验证、遗留风险和 PR 链接。仅请求方案或审查时保持只读。
+- 从最新 master 创建独立分支，提交 PR 审阅。未经要求不合并。入口变化更新 README，对应协议与验收同步更新 docs 和测试。
+- 运行 `python3 -m unittest discover -s tests -v`。状态面板变更另跑 `python3 tests/browser.py`。记录实际验证环境。模拟测试与规则回退不得计作真实推理成绩。
+- 修改评测协议时同步检查 benchmark 下的 policy.py、cases.json、cases.csv 与报告。评测与日常对话协议独立。
+- 服务默认仅监听本机。不得提交配对码、数据库、家庭原始数据、凭证或 results 目录。
