@@ -10,6 +10,7 @@ Phase 0.1 覆盖 [项目首页](../README.md)、[协作规则](../AGENTS.md)、[
 
 | 范围 | 基线状态 | 验证边界 |
 |---|---|---|
+| [Ultron 0.5](../Ultron/README.md) | 独立智能家居模拟与本地模型评测，未接入 ROS 2 | 2026-12-27 在 Linux / Python 3.12.16 下从 Ultron 目录运行 `python3 -m unittest discover -s tests`，20 项通过。M4 实测待完成，见[评测指南](../Ultron/docs/BENCHMARK.md) |
 | [Spatial](../web/spatial/README.md) | 五页浏览器模拟工站，独立于原 Web 实验台 | 规则问答与模拟指标，未接入 ROS 2 或真实 AI 服务 |
 | Camera V1.0 | [PR #6](https://github.com/niehmanyo/roboCore/pull/6) 已合并 | [Day 3](../tutorials/05-runtime/day03-qos.md) 记录了历史 Docker 基线。约 3.80 ms 为 9 个窗口均值的算术平均，截止回调开始，未测 P99 |
 | Camera V1.1 | [PR #7](https://github.com/niehmanyo/roboCore/pull/7) 已合并，包含独立 QoS 配置和 Day 2–3 资料 | 仓库尚未记录该版在目标容器的构建、测试及对照实测结果 |

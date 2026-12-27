@@ -4,6 +4,7 @@
 
 | 任务 | 首选入口 | 深入定位 |
 |---|---|---|
+| Ultron 本地模型评测 | [Mac 快速启动](../Ultron/README.md) | [100 条用例与报告](../Ultron/docs/BENCHMARK.md) · [维护说明](../Ultron/AGENTS.md) |
 | 接续开发、核实版本 | [状态快照](STATUS.md) | [项目目标与边界](../README.md) |
 | 相机采集、退出、所有权 | [相机包说明](../ros2_ws/src/robocore_camera_pipeline/README.md) | [采集线程](../ros2_ws/src/robocore_camera_pipeline/src/camera_node.cpp) · [设备接口](../ros2_ws/src/robocore_camera_pipeline/include/robocore_camera_pipeline/camera.hpp) |
 | 图像延迟、QoS 对照 | [实验步骤](../ros2_ws/src/robocore_camera_pipeline/README.md) | [端点配置](../ros2_ws/src/robocore_camera_pipeline/include/robocore_camera_pipeline/qos.hpp) · [统计口径](../ros2_ws/src/robocore_camera_pipeline/src/vision_node.cpp) |
