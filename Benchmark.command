@@ -22,7 +22,7 @@ fi
 ollama list
 for tag in qwen3:4b-instruct qwen3:8b; do
   if ! ollama show "$tag" >/dev/null 2>&1; then
-    echo "首次运行下载 $tag，两款合计约 7.7 GB"
+    echo "首次运行下载 ${tag}，两款合计约 7.7 GB"
     ollama pull "$tag"
   fi
 done
