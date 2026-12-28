@@ -7,6 +7,7 @@
 | 场景与验收 | [产品路线](docs/PRODUCT.md) | 区分模拟数据、实机结果与规划 |
 | 状态、配对、动作 | [接口说明](docs/ARCHITECTURE.md)、`core.py`、`index.html` | `tests/test_core.py`、`tests/browser.py` |
 | 对话与确认 | `agent.py`、`run.py`、`Mac.command` | `tests/test_agent.py`，实机另跑 `python3 run.py --doctor` |
+| 随身管家 | `Mobile.command`、`porcelain/mobile.html`、`core.py`、`host_status.py` | `tests/test_mobile.py`、`python3 tests/mobile_browser.py` |
 | 模型对比 | [评测指南](docs/BENCHMARK.md)、`Benchmark.command`、`benchmark/runner.py` | `tests/test_benchmark.py`，实机快测后全测 |
 | 晨光白瓷预览 | `porcelain/index.html`、`app.js`、`room.js`（均在 porcelain 内） | 单独启动预览，检查旋转、缩放与设备点击 |
 

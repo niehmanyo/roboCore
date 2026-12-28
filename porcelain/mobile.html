@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ultron · 随身管家</title>
+<style>
+*{box-sizing:border-box}
+:root{font:16px -apple-system,BlinkMacSystemFont,"PingFang SC",system-ui,sans-serif;color:#172447;background:#eef3ff}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 80% 0%,#fff 0,transparent 58%),linear-gradient(128deg,#e3ecff,#f5f6ff 60%,#e2ebff)}
+main{max-width:1010px;margin:auto;padding:28px 24px calc(24px + env(safe-area-inset-bottom))}
+header,.line,form,.row{display:flex;align-items:center;gap:10px}
+header,.line{justify-content:space-between}
+header{margin-bottom:24px}
+strong{letter-spacing:3px;font-size:16px}
+.orb{display:inline-block;width:32px;height:32px;vertical-align:middle;border-radius:50%;background:radial-gradient(circle at 65% 32%,white 4%,#a9eaff 18%,#6f97ff 42%,#a3a1ff 60%,#fff 75%);box-shadow:0 3px 12px #647cee44}
+small,.muted{font-size:13px;color:#566787}
+button,input{font:inherit;border:none;border-radius:17px;padding:11px 15px}
+button{cursor:pointer;color:#1c52cb;background:#eaf0ff;font-size:14px;min-height:42px}
+button:disabled{opacity:.52;cursor:default}
+.primary,.me{background:#245ff1;color:white}
+#link:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#e19649;margin-right:6px}
+#link.ok:before{background:#16a67f}
+section,#pair{padding:24px;border-radius:26px;background:#ffffffde;border:1px solid white;box-shadow:0 10px 32px #6376bd18}
+#pair{max-width:460px;margin:12vh auto}
+h1,h2,p{margin:0}h1{font-size:26px}h2{font-size:18px}
+p{line-height:1.6;margin:12px 0}
+input{min-width:0;flex:1;background:#f1f5ff;color:inherit}
+#panels{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(0,1fr);gap:16px}
+aside{display:grid;gap:16px;align-content:start}
+#feed{overflow:auto;flex:1;min-height:240px;padding:12px 0;scrollbar-width:thin}
+#chat{display:flex;flex-direction:column;min-width:0;height:clamp(540px,75vh,800px)}
+.bubble{width:fit-content;max-width:93%;padding:12px 16px;border-radius:20px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;margin:10px 0}
+.me{margin-left:auto;border-bottom-right-radius:5px}
+.bot{background:#eff4ff;border-bottom-left-radius:5px}
+.bubble small{display:block;margin-top:5px}
+#quick{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+#quick button{font-size:13px;padding:8px 12px;min-height:38px}
+#decision{padding:14px;background:#fff6df;border-radius:18px;margin-top:8px}
+#stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}
+#stats div{background:#f1f5ff;padding:12px;border-radius:16px}
+b{display:block;font-size:19px;margin-top:5px}
+#events{list-style:none;margin:0;padding:0;font-size:14px}
+li{border-top:1px solid #e6ecfa;padding:10px 0}
+[hidden]{display:none!important}
+@media(max-width:740px){
+ main{padding:16px 12px calc(20px + env(safe-area-inset-bottom))}
+ header{margin:0 4px 14px}strong{letter-spacing:1px;font-size:14px}
+ #panels{grid-template-columns:100%}section{padding:16px}
+ #chat{height:auto;min-height:470px}#feed{max-height:40dvh;min-height:150px;flex:auto}
+ #quick{display:grid;grid-template-columns:1fr 1fr}#quick button{padding:7px 10px}h1{font-size:23px}
+}
+</style>
+<main>
+<header><div class="row"><span class="orb"></span><strong>ULTRON</strong></div>
+<div class="row"><small id="link" role="status">等待配对</small><button id="logout" hidden>断开</button></div></header>
+<div id="pair">
+<h1>连接你的 Mac</h1>
+<p class="muted">在可信家庭 Wi-Fi 下，用相机扫描 Mac 终端的二维码，或粘贴手机链接中 # 后的配对码。链接五分钟内有效，仅可使用一次。</p>
+<form id="join"><input id="code" aria-label="配对码" autocomplete="off" type="password" required placeholder="一次性配对码"><button class="primary">配对</button></form>
+<p id="error" role="alert"></p>
+</div>
+<div id="panels" hidden>
+<section id="chat">
+<div class="line"><h1>随身管家</h1><small>本地处理</small></div>
+<div id="feed" role="log"></div>
+<div id="decision" hidden><span id="proposal"></span><p class="muted" id="remaining"></p>
+<div class="row"><button id="cancel">取消</button><button id="approve" class="primary">确认执行</button></div></div>
+<div id="quick"><button>主机状态</button><button>家庭状态</button><button>查看磁盘空间</button><button>离家模式</button></div>
+<form id="ask"><input aria-label="指令" id="text" maxlength="300" required placeholder="说说你想做什么…" autocomplete="off"><button class="primary">发送</button></form>
+</section>
+<aside>
+<section><div class="line"><h2 id="system">主机实测</h2><button id="refresh">刷新</button></div>
+<div id="stats"></div><p id="model">正在读取 Ollama…</p><small id="sample"></small></section>
+<section><div class="line"><h2>家庭动态</h2><small>模拟设备</small></div><p id="home"></p><ul id="events"></ul></section>
+</aside>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+const hash=location.hash.slice(1)
+history.replaceState(null,'',location.pathname)
+let key=sessionStorage.getItem('mobile')||'', busy=false, pending=null, polling=false, reading=false
+function status(label,ok=false){
+  $('link').textContent=label
+  $('link').classList.toggle('ok',ok)
+}
+function forget(message){
+  sessionStorage.removeItem('mobile')
+  key=''
+  pending=null
+  $('pair').hidden=false
+  $('panels').hidden=$('logout').hidden=$('decision').hidden=true
+  $('error').textContent=message
+  $('feed').replaceChildren()
+  status('等待配对')
+}
+async function api(path,body){
+  const controller=new AbortController()
+  const timeout=setTimeout(()=>controller.abort(),path==='ask'?55000:12000)
+  const session=key
+  try{
+    const res=await fetch('/api/'+path,{
+      method:body?'POST':'GET',signal:controller.signal,
+      headers:{'Content-Type':'application/json',Authorization:'Bearer '+key},
+      body:body?JSON.stringify(body):undefined
+    })
+    const data=await res.json()
+    if(session!==key)throw Error('会话已切换。')
+    if(res.status===401 && path!=='pair')forget('会话失效，请重新配对。')
+    if(!res.ok)throw Error(data.reply||'请求失败，请检查连接。')
+    return data
+  }finally{clearTimeout(timeout)}
+}
+function bubble(text,mine=false,source=''){
+  const node=document.createElement('div')
+  node.className='bubble '+(mine?'me':'bot')
+  node.textContent=text
+  if(source){
+    const meta=document.createElement('small')
+    meta.textContent=source
+    node.append(meta)
+  }
+  $('feed').append(node)
+  $('feed').scrollTop=$('feed').scrollHeight
+}
+async function sync(){
+  if(!key||polling)return
+  polling=true
+  try{
+    const s=await api('state')
+    status('已连接',true)
+    $('home').textContent=({home:'在家',focus:'专注',away:'离家'})[s.mode]+' · 书房灯'+(s.lamp?'亮':'灭')+' · 客厅窗'+(s.window?'打开':'关闭')
+    $('events').replaceChildren(...s.events.slice(0,4).map(([ts,note])=>{
+      const li=document.createElement('li')
+      li.textContent=new Date(ts).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})+'  '+note
+      return li
+    }))
+  }catch{
+    if(key){
+      status('正在重连')
+      $('home').textContent='连接中断，当前状态未知'
+      $('events').replaceChildren()
+    }
+  }finally{polling=false}
+}
+async function host(reply=false){
+  if(!key||reading)return
+  reading=$('refresh').disabled=true
+  try{
+    const s=await api('host')
+    const fmt=(n,u)=>n==null?'未知':n+u
+    const fields=[['CPU',fmt(s.cpu,'%')],['磁盘可用',fmt(s.free_gib,' GiB')],['内存使用',fmt(s.used_gib,' GiB')],['物理内存',fmt(s.total_gib,' GiB')]]
+    $('system').textContent=s.system+' · 实测'
+    $('stats').replaceChildren(...fields.map(([k,v])=>{
+      const d=document.createElement('div'),b=document.createElement('b')
+      d.textContent=k;b.textContent=v;d.append(b);return d
+    }))
+    $('model').textContent='Ollama '+(!s.online?'不可达':!s.installed?'在线 · 未安装 4B':s.loaded==null?'在线 · 4B 驻留未知':s.loaded?'在线 · 4B 已加载':'在线 · 4B 待命')
+    $('sample').textContent='采样于 '+new Date(s.sampled_at*1000).toLocaleTimeString()
+    if(reply)bubble(fields.map(x=>x.join(' ')).join('，')+'。'+$('model').textContent,false,'主机实测 · 只读')
+  }catch{
+    $('stats').replaceChildren()
+    $('model').textContent='主机指标暂不可用'
+    $('sample').textContent=''
+    if(reply)bubble('读取失败，请检查连接。')
+  }finally{reading=$('refresh').disabled=false}
+}
+function controls(){
+  for(const b of document.querySelectorAll('#ask input,#ask button,#quick button'))b.disabled=busy||!!pending
+  $('logout').disabled=busy
+  $('decision').hidden=!pending
+}
+function countdown(){
+  if(!pending)return
+  const left=Math.ceil((pending.deadline-Date.now())/1000)
+  if(left<=0){
+    pending=null;controls();bubble('确认已过期，请重新发起。')
+  }else $('remaining').textContent=left+' 秒内有效'
+}
+async function send(text){
+  if(!text||busy||pending)return
+  busy=true;controls()
+  $('text').value=''
+  bubble(text,true)
+  try{
+    if(text==='主机状态'){
+      if(reading)bubble('主机正在采样，请稍后查看指标。')
+      else await host(true)
+      return
+    }
+    $('ask').querySelector('button').textContent='处理中'
+    const data=await api('ask',{text})
+    bubble(data.reply,false,(data.source==='rules'?'规则回退':data.source)+' · '+data.latency_ms+' ms')
+    if(data.ticket){
+      pending={ticket:data.ticket,deadline:Date.now()+data.expires_in*1000}
+      $('proposal').textContent=data.reply
+      countdown()
+    }
+  }catch(e){bubble(e.name==='Error'?e.message:'请求中断，请检查连接。')}
+  finally{busy=false;$('ask').querySelector('button').textContent='发送';controls()}
+}
+async function decide(approve){
+  if(!pending||busy)return
+  const ticket=pending.ticket
+  pending=null;busy=true;controls()
+  try{bubble((await api('confirm',{ticket,approve})).reply)}
+  catch(e){bubble(e.name==='Error'?e.message:'结果未知，请核对家庭动态，勿重复执行。')}
+  finally{busy=false;controls();sync()}
+}
+async function start(code){
+  $('join').querySelector('button').disabled=true
+  try{
+    if(code)key=(await api('pair',{code})).key
+    if(!key)return
+    sessionStorage.setItem('mobile',key)
+    $('pair').hidden=true
+    $('panels').hidden=$('logout').hidden=false
+    controls()
+    bubble('我可以查看这台电脑的状态，或帮你操作模拟书房灯。试试“关闭书房灯”。')
+    await sync()
+    if(key)host()
+  }catch(e){forget(e.name==='Error'?e.message:'配对失败，请检查 Mac 服务。')}
+  finally{$('join').querySelector('button').disabled=false}
+}
+$('join').onsubmit=e=>{e.preventDefault();start($('code').value.trim());$('code').value=''}
+$('ask').onsubmit=e=>{e.preventDefault();send($('text').value.trim())}
+$('quick').onclick=e=>{if(e.target.tagName==='BUTTON')send(e.target.textContent)}
+$('cancel').onclick=()=>decide(false)
+$('approve').onclick=()=>decide(true)
+$('refresh').onclick=()=>host()
+$('logout').onclick=async()=>{
+  if(!confirm('断开后需重新从 Mac 获取链接。继续吗？'))return
+  try{await api('logout',{})}catch{if(key){alert('未能撤销凭证，请在 Mac 停止服务。');return}}
+  forget('已断开。')
+}
+setInterval(countdown,500)
+setInterval(()=>{if(!document.hidden)sync()},3000)
+setInterval(()=>{if(!document.hidden)host()},30000)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){sync();host()}})
+if(hash.startsWith('owner=')){key=hash.slice(6);start()}
+else start(hash)
+</script>
+</html>
